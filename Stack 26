@@ -1,0 +1,43 @@
+# Valid Arrangement of Pairs :-
+
+def validArrangement(self, pairs: list[list[int]]) -> list[list[int]]:
+        graph = defaultdict(list)
+        degree = Counter()
+
+        # Build graph and calculate degrees
+        for u, v in pairs:
+            graph[u].append(v)
+            degree[u] += 1
+            degree[v] -= 1
+
+        # Find starting node
+        start = pairs[0][0]
+
+        for node, diff in degree.items():
+            if diff == 1:
+                start = node
+                break
+
+        # Hierholzer's algorithm
+        stack = [start]
+        path = []
+
+        while stack:
+            node = stack[-1]
+
+            if graph[node]:
+                neighbor = graph[node].pop()
+                stack.append(neighbor)
+            else:
+                path.append(stack.pop())
+
+        # Reverse path
+        path.reverse()
+
+        # Convert nodes into pairs
+        result = []
+
+        for i in range(len(path) - 1):
+            result.append([path[i], path[i + 1]])
+
+        return result
