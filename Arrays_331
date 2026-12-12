@@ -1,0 +1,23 @@
+# Maximum Product of Three Elements After One Replacement :-
+
+def maxProduct(self, nums: List[int]) -> int:
+        nums.sort()
+
+        k = 100000
+
+        # Best product after replacing one element
+        candidates = [
+            k * nums[-1] * nums[-2],
+            -k * nums[-1] * nums[-2],
+            k * nums[0] * nums[1],
+            -k * nums[0] * nums[1],
+            k * nums[-1] * nums[0],
+            -k * nums[-1] * nums[0],
+        ]
+
+        # Also consider the best product without relying
+        # on the replaced element.
+        candidates.append(nums[-1] * nums[-2] * nums[-3])
+        candidates.append(nums[-1] * nums[0] * nums[1])
+
+        return max(candidates)
