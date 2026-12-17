@@ -1,0 +1,48 @@
+# Longest Arithmetic Sequence After Changing At Most One Element :-
+
+def longestArithmetic(self, nums: List[int]) -> int:
+        n = len(nums)
+
+        diff = [nums[i + 1] - nums[i] for i in range(n - 1)]
+        m = len(diff)
+
+        left = [1] * m
+        right = [1] * m
+
+        # Consecutive equal differences ending at i
+        for i in range(1, m):
+            if diff[i] == diff[i - 1]:
+                left[i] = left[i - 1] + 1
+
+        # Consecutive equal differences starting at i
+        for i in range(m - 2, -1, -1):
+            if diff[i] == diff[i + 1]:
+                right[i] = right[i + 1] + 1
+
+        # Replace an endpoint (or make no replacement)
+        ans = 2
+
+        for i in range(m):
+            ans = max(ans, left[i] + 2)
+
+        # Replace an element in the middle
+        for i in range(1, n - 1):
+            total = diff[i - 1] + diff[i]
+
+            if total % 2 != 0:
+                continue
+
+            d = total // 2
+
+            L = 0
+            R = 0
+
+            if i >= 2 and diff[i - 2] == d:
+                L = left[i - 2]
+
+            if i + 1 < m and diff[i + 1] == d:
+                R = right[i + 1]
+
+            ans = max(ans, L + R + 3)
+
+        return min(ans, n)
