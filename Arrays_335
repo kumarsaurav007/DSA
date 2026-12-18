@@ -1,0 +1,67 @@
+# Minimum Cost to Divide Array Into Subarrays :-
+
+def minimumCost(self, nums: List[int], cost: List[int], k: int) -> int:
+        n = len(nums)
+
+        pref_nums = [0] * (n + 1)
+        pref_cost = [0] * (n + 1)
+
+        for i in range(n):
+            pref_nums[i + 1] = pref_nums[i] + nums[i]
+            pref_cost[i + 1] = pref_cost[i] + cost[i]
+
+        INF = float('inf')
+
+        # prev[r] = minimum cost for first r elements
+        # using exactly i-1 subarrays
+        prev = [INF] * (n + 1)
+        prev[0] = 0
+
+        ans = INF
+
+        for i in range(1, n + 1):
+            curr = [INF] * (n + 1)
+            hull = deque()
+
+            def evaluate(line, x):
+                m, b = line
+                return m * x + b
+
+            for r in range(i, n + 1):
+                # Insert candidate p = r - 1
+                p = r - 1
+
+                if prev[p] != INF:
+                    new_line = (-pref_cost[p], prev[p])
+
+                    # Remove redundant lines
+                    while len(hull) >= 2:
+                        m1, b1 = hull[-2]
+                        m2, b2 = hull[-1]
+                        m3, b3 = new_line
+
+                        if ((b2 - b1) * (m2 - m3) >=
+                                (b3 - b2) * (m1 - m2)):
+                            hull.pop()
+                        else:
+                            break
+
+                    hull.append(new_line)
+
+                x = pref_nums[r] + k * i
+
+                # Find minimum line value
+                while (len(hull) >= 2 and
+                       evaluate(hull[0], x) >=
+                       evaluate(hull[1], x)):
+                    hull.popleft()
+
+                curr[r] = (
+                    pref_cost[r] * x +
+                    evaluate(hull[0], x)
+                )
+
+            prev = curr
+            ans = min(ans, prev[n])
+
+        return ans
